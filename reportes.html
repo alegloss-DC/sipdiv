@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reportes</title>
+  <link rel="stylesheet" href="css/estilos.css">
+
+  <style>
+    .form-container {
+      margin-top: 40px;
+      width: 100%;
+    }
+
+    .form-container iframe {
+      width: 100%;
+      height: 1100px;
+      border: none;
+      border-radius: 8px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>Plataforma de Reporte Ciudadano y Monitoreo vial</h1>
+</header>
+
+<nav>
+  <ul>
+    <li><a href="index.html">Inicio</a></li>
+    <li><a href="servicios.html">Servicios</a></li>
+    <li><a href="reportes.html">Reportes</a></li>
+    <li><a href="dashboard.html">Dashboard</a></li>
+    <li><a href="contacto.html">Contacto</a></li>
+  </ul>
+</nav>
+
+<main>
+  <h2>Registro de Reportes Ciudadanos</h2>
+  <p>
+    Complete el formulario para registrar una incidencia en la Autopista Las Américas.
+    Cada reporte se almacena en la base de datos con clasificación estructurada
+    según tipo de anomalía, tramo, nivel de peligrosidad y prioridad de intervención.
+  </p>
+
+  <div class="card-container">
+    <div class="card">
+      <h3>Clasificación del Evento</h3>
+      <p>
+        Seleccione el tipo de anomalía vial y el tramo correspondiente
+        según la dirección de circulación (SD → Boca Chica o Boca Chica → SD),
+        así como el carril afectado.
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>Valoración del Nivel de Riesgo</h3>
+      <p>
+        El ciudadano debe indicar el nivel de peligrosidad percibido y 
+        la urgencia del caso. Esta información es fundamental para determinar 
+        la atención que recibirá el reporte dentro del sistema.
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>Contexto del Usuario</h3>
+      <p>
+        Registre información complementaria como frecuencia de uso,
+        tipo de vehículo afectado, condición climática
+        y presencia de tráfico pesado.
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>Percepción y Seguimiento</h3>
+      <p>
+        Incluya observaciones sobre accidentes, mantenimiento de la vía
+        y utilidad del sistema de denuncias.
+        Esta información alimenta los indicadores del dashboard.
+      </p>
+    </div>
+  </div>
+
+  <div class="form-container">
+    <h3 style="margin-bottom:20px;">Enviar Nuevo Reporte</h3>
+
+    <iframe 
+      src="https://docs.google.com/forms/d/e/1FAIpQLSdoLMKVbaVwFFqFi3-DJSRsSqO-ukJiVh1zYqJhVaSvh4rTFA/viewform?embedded=true">
+      Cargando…
+    </iframe>
+  </div>
+
+</main>
+
+<footer>
+  &copy; Proyecto Final Equipo #3. Todos los derechos reservados.
+</footer>
+
+</body>
+</html>

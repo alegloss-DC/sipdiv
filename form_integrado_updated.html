@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reportes - Portal Ciudadano</title>
+  <link rel="stylesheet" href="css/estilos.css">
+  <style>
+    /* ── FORM WRAPPER ── */
+    .reporte-wrapper {
+      max-width: 680px;
+      margin: 36px auto 60px;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    /* ── HERO CARD ── */
+    .hero-card {
+      background: linear-gradient(135deg, #f5c518 0%, #f0a500 100%);
+      border-radius: 16px;
+      padding: 28px 28px 24px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 16px rgba(240,165,0,0.25);
+    }
+    .hero-card-text h2 {
+      font-size: 26px;
+      font-weight: 800;
+      color: #1a1a1a;
+      margin: 0 0 4px;
+      line-height: 1.2;
+    }
+    .hero-card-text p {
+      font-size: 13px;
+      color: #3a3a3a;
+      margin: 0;
+      font-weight: 500;
+    }
+    .hero-icon { font-size: 52px; line-height: 1; }
+
+    /* ── STEP INDICATOR ── */
+    .steps { display: flex; gap: 6px; margin-bottom: 20px; }
+    .step-dot {
+      flex: 1; height: 4px; border-radius: 4px;
+      background: #d1d5db; transition: background 0.3s;
+    }
+    .step-dot.active { background: #f0a500; }
+    .step-dot.done   { background: #16a085; }
+
+    /* ── SECTION CARDS ── */
+    .form-section {
+      background: #fff;
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+      display: none;
+    }
+    .form-section.visible { display: block; }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #1a1a1a;
+      margin: 0 0 6px;
+    }
+    .section-sub {
+      font-size: 13px;
+      color: #6b7280;
+      margin: 0 0 20px;
+    }
+
+    /* ── OPTION GRID (icon buttons) ── */
+    .option-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .option-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 8px;
+      border: 2px solid #e5e7eb;
+      border-radius: 12px;
+      background: #f9fafb;
+      cursor: pointer;
+      transition: all 0.18s;
+      font-size: 12px;
+      font-weight: 600;
+      color: #374151;
+      text-align: center;
+      line-height: 1.3;
+      user-select: none;
+    }
+    .option-btn:hover { border-color: #f0a500; background: #fffbeb; }
+    .option-btn.selected {
+      border-color: #16a085;
+      background: #f0fdf9;
+      color: #065f46;
+    }
+    .option-btn img {
+      width: 56px; height: 42px;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+    .option-btn .opt-icon { font-size: 28px; line-height: 1; }
+
+    /* ── DIRECTION BUTTONS ── */
+    .dir-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+    .dir-btn {
+      padding: 16px 12px;
+      border-radius: 12px;
+      border: 2px solid #e5e7eb;
+      background: #f9fafb;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14px;
+      color: #374151;
+      text-align: center;
+      transition: all 0.18s;
+      user-select: none;
+    }
+    .dir-btn .dir-arrow { font-size: 22px; display: block; margin-bottom: 4px; }
+    .dir-btn:hover { border-color: #f0a500; background: #fffbeb; }
+    .dir-btn.selected-a { border-color: #2563eb; background: #eff6ff; color: #1d4ed8; }
+    .dir-btn.selected-b { border-color: #16a085; background: #f0fdf9; color: #065f46; }
+
+    /* ── ZONE SELECT ── */
+    .styled-select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 2px solid #e5e7eb;
+      border-radius: 10px;
+      font-size: 14px;
+      color: #374151;
+      background: #f9fafb;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      cursor: pointer;
+      transition: border-color 0.18s;
+      margin-bottom: 16px;
+    }
+    .styled-select:focus { outline: none; border-color: #f0a500; }
+
+    /* ── DANGER EMOJI SCALE ── */
+    .danger-scale { display: flex; gap: 10px; margin-bottom: 16px; }
+    .danger-btn {
+      flex: 1; padding: 14px 8px;
+      border: 2px solid #e5e7eb;
+      border-radius: 12px;
+      background: #f9fafb;
+      cursor: pointer;
+      text-align: center;
+      font-size: 28px;
+      transition: all 0.18s;
+      user-select: none;
+    }
+    .danger-btn span { display: block; font-size: 11px; font-weight: 600; color: #6b7280; margin-top: 4px; }
+    .danger-btn:hover { transform: scale(1.05); }
+    .danger-btn.selected { border-color: #f0a500; background: #fffbeb; transform: scale(1.06); }
+
+    /* ── TIME CHIPS ── */
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .chip {
+      padding: 9px 18px;
+      border: 2px solid #e5e7eb;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151;
+      background: #f9fafb;
+      cursor: pointer;
+      transition: all 0.18s;
+      user-select: none;
+    }
+    .chip:hover { border-color: #f0a500; background: #fffbeb; }
+    .chip.selected { border-color: #16a085; background: #f0fdf9; color: #065f46; }
+
+    /* ── NAV BUTTONS ── */
+    .form-nav { display: flex; gap: 10px; margin-top: 20px; }
+    .btn-next {
+      flex: 1; padding: 14px;
+      background: #f0a500; color: #fff;
+      border: none; border-radius: 10px;
+      font-size: 15px; font-weight: 700;
+      cursor: pointer; transition: background 0.18s;
+    }
+    .btn-next:hover { background: #d4920a; }
+    .btn-back {
+      padding: 14px 20px;
+      background: #f3f4f6; color: #374151;
+      border: none; border-radius: 10px;
+      font-size: 15px; font-weight: 600;
+      cursor: pointer; transition: background 0.18s;
+    }
+    .btn-back:hover { background: #e5e7eb; }
+    .btn-submit {
+      flex: 1; padding: 14px;
+      background: #16a085; color: #fff;
+      border: none; border-radius: 10px;
+      font-size: 15px; font-weight: 700;
+      cursor: pointer; transition: background 0.18s;
+    }
+    .btn-submit:hover { background: #0f7c68; }
+    .btn-submit:disabled { background: #9ca3af; cursor: not-allowed; }
+
+    /* ── SUCCESS ── */
+    .success-card {
+      display: none;
+      background: #fff;
+      border-radius: 16px;
+      padding: 48px 32px;
+      text-align: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+    }
+    .success-icon { font-size: 64px; margin-bottom: 16px; }
+    .success-card h3 { font-size: 22px; font-weight: 800; color: #1a1a1a; margin-bottom: 8px; }
+    .success-card p  { font-size: 14px; color: #6b7280; margin-bottom: 20px; }
+    .btn-nuevo {
+      padding: 12px 28px;
+      background: #f0a500; color: #fff;
+      border: none; border-radius: 10px;
+      font-size: 14px; font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* ── VALIDATION ── */
+    .error-msg {
+      font-size: 12px; color: #dc2626;
+      margin-top: -10px; margin-bottom: 10px;
+      display: none;
+    }
+    .error-msg.visible { display: block; }
+
+    /* ── LOADING ── */
+    .loading-overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.4);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 12px;
+      color: white;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .loading-overlay.visible { display: flex; }
+    .spinner {
+      width: 44px; height: 44px;
+      border: 4px solid rgba(255,255,255,0.3);
+      border-top-color: #f0a500;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    label.field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 8px;
+    }
+
+    @media (max-width: 500px) {
+      .hero-card { flex-direction: column; gap: 12px; text-align: center; }
+      .option-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Plataforma de Reporte Ciudadano y Monitoreo vial</h1>
+</header>
+
+<nav>
+  <ul>
+    <li><a href="index.html">Inicio</a></li>
+    <li><a href="servicios.html">Servicios</a></li>
+    <li><a href="reportes.html" class="active">Reportes</a></li>
+    <li><a href="dashboard.html">Dashboard</a></li>
+    <li><a href="contacto.html">Contacto</a></li>
+  </ul>
+</nav>
+
+<main>
+  <div class="reporte-wrapper">
+
+    <!-- HERO -->
+    <div class="hero-card">
+      <div class="hero-card-text">
+        <h2>Reporte un problema<br>en la Autopista<br>Las Américas</h2>
+        <p>Responda en menos de 1 minuto.</p>
+      </div>
+      <div class="hero-icon">⚠️🚧</div>
+    </div>
+
+    <!-- STEP DOTS -->
+    <div class="steps">
+      <div class="step-dot active" id="dot-1"></div>
+      <div class="step-dot" id="dot-2"></div>
+      <div class="step-dot" id="dot-3"></div>
+      <div class="step-dot" id="dot-4"></div>
+    </div>
+
+    <!-- ══ STEP 1: ¿Observó algo? + Dirección ══ -->
+    <div class="form-section visible" id="step-1">
+      <div class="section-title">¿Observó algún problema?</div>
+      <div class="section-sub">Seleccione si vio alguna anomalía en la vía</div>
+
+      <div class="option-grid" style="grid-template-columns:1fr 1fr;">
+        <div class="option-btn" onclick="selectSingle(this,'observo','Si')" data-field="observo" data-val="Si">
+          <span class="opt-icon">✅</span>Sí, vi algo
+        </div>
+        <div class="option-btn" onclick="selectSingle(this,'observo','No')" data-field="observo" data-val="No">
+          <span class="opt-icon">❌</span>No vi nada
+        </div>
+      </div>
+      <p class="error-msg" id="err-observo">Por favor seleccione una opción.</p>
+
+      <div id="bloque-direccion" style="display:none;">
+        <div class="section-title" style="margin-top:16px;">¿En qué dirección iba?</div>
+        <div class="dir-grid">
+          <div class="dir-btn" onclick="selectDir(this,'SD→BC')" id="dir-a">
+            <span class="dir-arrow">🚗⬆️</span>
+            Santo Domingo<br>→ Boca Chica
+          </div>
+          <div class="dir-btn" onclick="selectDir(this,'BC→SD')" id="dir-b">
+            <span class="dir-arrow">🚗⬇️</span>
+            Boca Chica<br>→ Santo Domingo
+          </div>
+        </div>
+        <p class="error-msg" id="err-dir">Por favor seleccione una dirección.</p>
+
+        <div class="section-title" style="margin-top:8px;">¿Dónde está el problema?</div>
+        <div class="section-sub">Selecciona el tramo o zona más cercana</div>
+
+        <select class="styled-select" id="zona-select">
+          <option value="">-- Selecciona zona --</option>
+        </select>
+        <p class="error-msg" id="err-zona">Por favor seleccione una zona.</p>
+
+        <label class="field-label">¿En qué parte de la vía?</label>
+        <div class="option-grid">
+          <div class="option-btn" onclick="selectSingle(this,'carril','Carril derecho')" data-field="carril" data-val="Carril derecho">
+            <span class="opt-icon">🚗</span>Carril derecho
+          </div>
+          <div class="option-btn" onclick="selectSingle(this,'carril','Carril izquierdo')" data-field="carril" data-val="Carril izquierdo">
+            <span class="opt-icon">🚙</span>Carril izquierdo
+          </div>
+          <div class="option-btn" onclick="selectSingle(this,'carril','Carril Central')" data-field="carril" data-val="Carril Central">
+            <span class="opt-icon">🛣️</span>Carril central
+          </div>
+          <div class="option-btn" onclick="selectSingle(this,'carril','Tunel')" data-field="carril" data-val="Tunel">
+            <span class="opt-icon">🚇</span>Túnel
+          </div>
+          <div class="option-btn" onclick="selectSingle(this,'carril','Elevado')" data-field="carril" data-val="Elevado">
+            <span class="opt-icon">🌉</span>Elevado
+          </div>
+        </div>
+      </div>
+
+      <div class="form-nav">
+        <button class="btn-next" onclick="goStep(2)">Siguiente →</button>
+      </div>
+    </div>
+
+    <!-- ══ STEP 2: Tipo de problema ══ -->
+    <div class="form-section" id="step-2">
+      <div class="section-title">¿Qué problema observó?</div>
+      <div class="section-sub">Toca la imagen que mejor describe el problema</div>
+
+      <div class="option-grid">
+        <div class="option-btn" onclick="selectSingle(this,'tipo','Baches / hoyos')" data-field="tipo" data-val="Baches / hoyos">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/Pothole_on_43rd_Street_in_Astoria%2C_Queens.jpg/320px-Pothole_on_43rd_Street_in_Astoria%2C_Queens.jpg" alt="Bache" onerror="this.style.display='none';this.nextSibling.style.display='block'">
+          <span style="display:none;font-size:28px;">🕳️</span>
+          Bache
+        </div>
+        <div class="option-btn" onclick="selectSingle(this,'tipo','Grietas en el pavimento')" data-field="tipo" data-val="Grietas en el pavimento">
+          <span class="opt-icon">🪨</span>Grieta
+        </div>
+        <div class="option-btn" onclick="selectSingle(this,'tipo','Hundimiento del asfalto')" data-field="tipo" data-val="Hundimiento del asfalto">
+          <span class="opt-icon">📉</span>Hundimiento
+        </div>
+        <div class="option-btn" onclick="selectSingle(this,'tipo','Desnivel o deformación de la vía')" data-field="tipo" data-val="Desnivel o deformación de la vía">
+          <span class="opt-icon">〰️</span>Desnivel
+        </div>
+        <div class="option-btn" onclick="selectSingle(this,'tipo','Señalización dañada o inexistente')" data-field="tipo" data-val="Señalización dañada o inexistente">
+          <span class="opt-icon">🚫</span>Señal dañada
+        </div>
+        <div class="option-btn" onclick="selectSingle(this,'tipo','Acumulación de agua')" data-field="tipo" data-val="Acumulación de agua">
+          <span class="opt-icon">💧</span>Agua acumulada
+        </div>
+      </div>
+      <p class="error-msg" id="err-tipo">Por favor seleccione el tipo de problema.</p>
+
+      <div class="section-title" style="margin-top:8px;">¿Desde cuándo está ese problema?</div>
+      <div class="chip-row">
+        <div class="chip" onclick="selectChip(this,'tiempo','Menos de una semana')">Hoy</div>
+        <div class="chip" onclick="selectChip(this,'tiempo','Menos de una semana')">Hace varios días</div>
+        <div class="chip" onclick="selectChip(this,'tiempo','Entre 1 y 4 semanas')">Hace semanas</div>
+        <div class="chip" onclick="selectChip(this,'tiempo','Entre 1 y 3 meses')">Hace meses</div>
+        <div class="chip" onclick="selectChip(this,'tiempo','Más de 3 meses')">Hace mucho tiempo</div>
+      </div>
+      <p class="error-msg" id="err-tiempo">Por favor seleccione cuándo notó el problema.</p>
+
+      <div class="form-nav">
+        <button class="btn-back" onclick="goStep(1)">← Atrás</button>
+        <button class="btn-next" onclick="goStep(3)">Siguiente →</button>
+      </div>
+    </div>
+
+    <!-- ══ STEP 3: Peligrosidad ══ -->
+    <div class="form-section" id="step-3">
+      <div class="section-title">¿Qué tan peligroso considera este problema?</div>
+      <div class="section-sub">Seleccione el nivel de riesgo</div>
+
+      <div class="danger-scale">
+        <div class="danger-btn" onclick="selectDanger(this,'Poco peligrosa')">
+          😊<span>Poco<br>peligroso</span>
+        </div>
+        <div class="danger-btn" onclick="selectDanger(this,'Moderadamente peligrosa')">
+          😐<span>Moderado</span>
+        </div>
+        <div class="danger-btn" onclick="selectDanger(this,'Peligrosa')">
+          😟<span>Peligroso</span>
+        </div>
+        <div class="danger-btn" onclick="selectDanger(this,'Muy peligorsa')">
+          😱<span>Muy<br>peligroso</span>
+        </div>
+      </div>
+      <p class="error-msg" id="err-peligro">Por favor seleccione el nivel de peligrosidad.</p>
+
+      <div class="section-title" style="margin-top:16px;">¿Ha visto accidentes por este problema?</div>
+      <div class="option-grid" style="grid-template-columns:1fr 1fr;">
+        <div class="option-btn" onclick="selectSingle(this,'accidentes','Sí, accidentes frecuentes')" data-field="accidentes" data-val="Sí, accidentes frecuentes">
+          <span class="opt-icon">🚨</span>Sí, accidentes
+        </div>
+        <div class="option-btn" onclick="selectSingle(this,'accidentes','Sí, incidentes menores')" data-field="accidentes" data-val="Sí, incidentes menores">
+          <span class="opt-icon">⚠️</span>Incidentes menores
+        </div>
+        <div class="option-btn" onclick="selectSingle(this,'accidentes','No, pero representa un riesgo')" data-field="accidentes" data-val="No, pero representa un riesgo">
+          <span class="opt-icon">😬</span>No, pero es riesgo
+        </div>
+        <div class="option-btn" onclick="selectSingle(this,'accidentes','No he observado incidentes')" data-field="accidentes" data-val="No he observado incidentes">
+          <span class="opt-icon">✅</span>No he visto nada
+        </div>
+      </div>
+
+      <div class="form-nav">
+        <button class="btn-back" onclick="goStep(2)">← Atrás</button>
+        <button class="btn-next" onclick="goStep(4)">Siguiente →</button>
+      </div>
+    </div>
+
+    <!-- ══ STEP 4: Percepción + Enviar ══ -->
+    <div class="form-section" id="step-4">
+      <div class="section-title">¿Con qué frecuencia usa la autopista?</div>
+      <div class="chip-row">
+        <div class="chip" onclick="selectChip(this,'frecuencia','Diario')">Todos los días</div>
+        <div class="chip" onclick="selectChip(this,'frecuencia','Varias veces por semana')">Varias veces/semana</div>
+        <div class="chip" onclick="selectChip(this,'frecuencia','Una vez por semana')">Una vez/semana</div>
+        <div class="chip" onclick="selectChip(this,'frecuencia','Ocasionalmente')">Ocasionalmente</div>
+        <div class="chip" onclick="selectChip(this,'frecuencia','Rara vez')">Rara vez</div>
+      </div>
+
+      <div class="section-title" style="margin-top:12px;">¿Cómo usa la autopista?</div>
+      <div class="option-grid">
+        <div class="option-btn" onclick="selectSingle(this,'condicion','Conductor de vehículo privado')" data-field="condicion" data-val="Conductor de vehículo privado">
+          <span class="opt-icon">🚗</span>Auto privado
+        </div>
+        <div class="option-btn" onclick="selectSingle(this,'condicion','Conductor de transporte público')" data-field="condicion" data-val="Conductor de transporte público">
+          <span class="opt-icon">🚌</span>Transporte público
+        </div>
+        <div class="option-btn" onclick="selectSingle(this,'condicion','Pasajero')" data-field="condicion" data-val="Pasajero">
+          <span class="opt-icon">🧍</span>Pasajero
+        </div>
+        <div class="option-btn" onclick="selectSingle(this,'condicion','Motociclista')" data-field="condicion" data-val="Motociclista">
+          <span class="opt-icon">🏍️</span>Motociclista
+        </div>
+        <div class="option-btn" onclick="selectSingle(this,'condicion','Transportista de carga')" data-field="condicion" data-val="Transportista de carga">
+          <span class="opt-icon">🚚</span>Carga
+        </div>
+      </div>
+
+      <div class="section-title" style="margin-top:12px;">¿Cree que este sistema puede mejorar el mantenimiento vial?</div>
+      <div class="option-grid" style="grid-template-columns:1fr 1fr;">
+        <div class="option-btn" onclick="selectSingle(this,'sistema','Sí, significativamente')" data-field="sistema" data-val="Sí, significativamente">
+          <span class="opt-icon">👍</span>Sí, mucho
+        </div>
+        <div class="option-btn" onclick="selectSingle(this,'sistema','Sí, de manera moderada')" data-field="sistema" data-val="Sí, de manera moderada">
+          <span class="opt-icon">🤔</span>Sí, algo
+        </div>
+        <div class="option-btn" onclick="selectSingle(this,'sistema','No tendría impacto')" data-field="sistema" data-val="No tendría impacto">
+          <span class="opt-icon">😐</span>No creo
+        </div>
+        <div class="option-btn" onclick="selectSingle(this,'sistema','No está seguro')" data-field="sistema" data-val="No está seguro">
+          <span class="opt-icon">❓</span>No sé
+        </div>
+      </div>
+
+      <div class="form-nav">
+        <button class="btn-back" onclick="goStep(3)">← Atrás</button>
+        <button class="btn-submit" id="btn-enviar" onclick="enviarReporte()">✅ Enviar reporte</button>
+      </div>
+    </div>
+
+    <!-- ══ SUCCESS ══ -->
+    <div class="success-card" id="success-card">
+      <div class="success-icon">🎉</div>
+      <h3>¡Reporte enviado!</h3>
+      <p>Gracias por contribuir al mantenimiento de la Autopista Las Américas.<br>Su reporte ha sido registrado correctamente.</p>
+      <button class="btn-nuevo" onclick="resetForm()">Enviar otro reporte</button>
+    </div>
+
+  </div>
+</main>
+
+<footer>
+  &copy; Proyecto Final Equipo #3. Todos los derechos reservados.
+</footer>
+
+<!-- LOADING -->
+<div class="loading-overlay" id="loading">
+  <div class="spinner"></div>
+  <span>Enviando reporte...</span>
+</div>
+
+<script>
+  // ── GOOGLE APPS SCRIPT URL ──
+  // Reemplaza esta URL con la URL de tu Apps Script desplegado
+  const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyQ_YCOm-UYf9fuBfMGdYkcca_EkXv7gKbhRx0bXbgf0FCbhm6L-fS1jMQ44SkkpYn_Ow/exec';
+
+  // ── DATA ──
+  const tramosA = [
+    'Túnel → Av. San Vicente de Paúl',
+    'Cruce Av. San Vicente de Paúl → Cruce Puente Juan Carlos',
+    'Puente Juan Carlos → Bravo',
+    'Bravo → L&R Comercial',
+    'L&R Comercial → Doña Pula',
+    'Doña Pula → Peaje Las Américas',
+    'Peaje Las Américas → Aeropuerto Internacional',
+    'Aeropuerto → Total Energies',
+    'Total Energies → Ole Boca Chica'
+  ];
+  const tramosB = [
+    'Ole Boca Chica → Total Energies',
+    'Total Energies → Aeropuerto',
+    'Aeropuerto → Peaje Las Américas',
+    'Peaje Las Américas → Doña Pula',
+    'Doña Pula → L&R Comercial',
+    'L&R Comercial → Bravo',
+    'Bravo → Puente Juan Carlos',
+    'Puente Juan Carlos → Cruce Av. San Vicente de Paúl'
+  ];
+
+  // ── FORM STATE ──
+  const state = {
+    observo: '', direccion: '', zona: '', carril: '',
+    tipo: '', tiempo: '', peligrosidad: '', accidentes: '',
+    frecuencia: '', condicion: '', sistema: ''
+  };
+
+  let currentStep = 1;
+
+  // ── SELECTORS ──
+  function selectSingle(el, field, val) {
+    document.querySelectorAll(`[data-field="${field}"]`).forEach(b => b.classList.remove('selected'));
+    el.classList.add('selected');
+    state[field] = val;
+    if (field === 'observo') {
+      document.getElementById('bloque-direccion').style.display = val === 'Si' ? 'block' : 'none';
+      if (val === 'No') {
+        state.direccion = ''; state.zona = ''; state.carril = '';
+        setTimeout(() => goStep(4), 400);
+      }
+    }
+    hideError('err-' + field);
+  }
+
+  function selectDir(el, dir) {
+    document.querySelectorAll('.dir-btn').forEach(b => b.classList.remove('selected-a','selected-b'));
+    state.direccion = dir;
+    el.classList.add(dir === 'SD→BC' ? 'selected-a' : 'selected-b');
+    updateZonas(dir);
+    hideError('err-dir');
+  }
+
+  function selectChip(el, field, val) {
+    el.closest('.chip-row').querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    state[field] = val;
+    hideError('err-' + field);
+  }
+
+  function selectDanger(el, val) {
+    document.querySelectorAll('.danger-btn').forEach(b => b.classList.remove('selected'));
+    el.classList.add('selected');
+    state.peligrosidad = val;
+    hideError('err-peligro');
+  }
+
+  function updateZonas(dir) {
+    const sel = document.getElementById('zona-select');
+    const tramos = dir === 'SD→BC' ? tramosA : tramosB;
+    sel.innerHTML = '<option value="">-- Selecciona zona --</option>';
+    tramos.forEach(t => {
+      const opt = document.createElement('option');
+      opt.value = t; opt.textContent = t;
+      sel.appendChild(opt);
+    });
+    state.zona = '';
+  }
+
+  document.getElementById('zona-select').addEventListener('change', function() {
+    state.zona = this.value;
+    hideError('err-zona');
+  });
+
+  // ── NAVIGATION ──
+  function goStep(n) {
+    if (n > currentStep && !validateStep(currentStep)) return;
+    // Si viene del paso 1 con "No vi nada", saltar pasos 2 y 3
+    if (n === 4 && state.observo === 'No') {
+      document.getElementById('step-' + currentStep).classList.remove('visible');
+      currentStep = 4;
+      document.getElementById('step-4').classList.add('visible');
+      updateDots();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    document.getElementById('step-' + currentStep).classList.remove('visible');
+    currentStep = n;
+    document.getElementById('step-' + currentStep).classList.add('visible');
+    updateDots();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function updateDots() {
+    for (let i = 1; i <= 4; i++) {
+      const dot = document.getElementById('dot-' + i);
+      dot.classList.remove('active','done');
+      if (i < currentStep) dot.classList.add('done');
+      else if (i === currentStep) dot.classList.add('active');
+    }
+  }
+
+  function validateStep(step) {
+    if (step === 1) {
+      if (!state.observo) { showError('err-observo'); return false; }
+      if (state.observo === 'Si') {
+        if (!state.direccion) { showError('err-dir'); return false; }
+        if (!state.zona) { showError('err-zona'); return false; }
+      }
+    }
+    if (step === 2) {
+      if (!state.tipo) { showError('err-tipo'); return false; }
+      if (!state.tiempo) { showError('err-tiempo'); return false; }
+    }
+    if (step === 3) {
+      if (!state.peligrosidad) { showError('err-peligro'); return false; }
+    }
+    return true;
+  }
+
+  function showError(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.add('visible');
+  }
+  function hideError(field) {
+    const el = document.getElementById('err-' + field);
+    if (el) el.classList.remove('visible');
+  }
+
+  // ── SUBMIT ──
+  async function enviarReporte() {
+    // Si dijo No, solo validar paso 4. Si dijo Sí, validar todo.
+    if (state.observo === 'Si') {
+      if (!validateStep(2)) return;
+      if (!validateStep(3)) return;
+    }
+    if (!validateStep(4)) return;
+
+    const btn = document.getElementById('btn-enviar');
+    btn.disabled = true;
+    document.getElementById('loading').classList.add('visible');
+
+    const zona = document.getElementById('zona-select').value || state.zona;
+
+    const payload = {
+      timestamp: new Date().toISOString(),
+      frecuencia_uso: state.frecuencia || 'No indicado',
+      condicion_usuario: state.condicion || 'No indicado',
+      observo_anomalia: state.observo,
+      tramo_general: zona,
+      direccion_viaje: state.direccion,
+      carril: state.direccion === 'SD→BC' ? (state.carril || '') : '',
+      carril_b: state.direccion === 'BC→SD' ? (state.carril || '') : '',
+      segmento_a: state.direccion === 'SD→BC' ? zona : '',
+      segmento_b: state.direccion === 'BC→SD' ? zona : '',
+      tipo_anomalia: state.tipo,
+      tiempo_observado: state.tiempo,
+      peligrosidad: state.peligrosidad,
+      accidentes_observados: state.accidentes || 'No indicado',
+      sistema_denuncias_util: state.sistema || 'No indicado',
+    };
+
+    try {
+      await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      document.getElementById('loading').classList.remove('visible');
+      document.getElementById('step-4').classList.remove('visible');
+      document.getElementById('success-card').style.display = 'block';
+      document.querySelectorAll('.step-dot').forEach(d => { d.classList.remove('active'); d.classList.add('done'); });
+    } catch (e) {
+      document.getElementById('loading').classList.remove('visible');
+      alert('Hubo un error al enviar el reporte. Por favor intente de nuevo.');
+      btn.disabled = false;
+    }
+  }
+
+  function resetForm() {
+    Object.keys(state).forEach(k => state[k] = '');
+    currentStep = 1;
+    document.querySelectorAll('.option-btn, .chip, .danger-btn, .dir-btn').forEach(el => {
+      el.classList.remove('selected','selected-a','selected-b');
+    });
+    document.getElementById('zona-select').innerHTML = '<option value="">-- Selecciona zona --</option>';
+    document.getElementById('bloque-direccion').style.display = 'none';
+    document.getElementById('success-card').style.display = 'none';
+    document.getElementById('step-1').classList.add('visible');
+    document.getElementById('btn-enviar').disabled = false;
+    updateDots();
+  }
+</script>
+
+</body>
+</html>

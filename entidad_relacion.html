@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIPDIV — Diagrama Entidad-Relación</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+
+  :root {
+    --bg: #0d1117;
+    --bg2: #161b22;
+    --bg3: #1c2128;
+    --border: #30363d;
+    --border2: #21262d;
+    --text: #e6edf3;
+    --text2: #8b949e;
+    --text3: #6e7681;
+    --main: #f0883e;
+    --cat: #388bfd;
+    --view: #3fb950;
+    --pk: #e3b341;
+    --fk: #bc8cff;
+    --type: #79c0ff;
+    --comment: #8b949e;
+    --tag-main-bg: #3d1f00;
+    --tag-cat-bg: #0c2d6b;
+    --tag-view-bg: #0f2d16;
+    --separator: #2d3440;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'JetBrains Mono', monospace;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 32px 24px;
+  }
+
+  /* ─── HEADER ─── */
+  .header {
+    display: flex; align-items: flex-start; gap: 16px; margin-bottom: 8px;
+  }
+  .header-badge {
+    background: var(--main); color: #000; font-weight: 700;
+    font-size: 11px; padding: 4px 10px; border-radius: 4px;
+    letter-spacing: 1px; margin-top: 3px; white-space: nowrap;
+  }
+  .header h1 { font-family: 'Inter', sans-serif; font-size: 22px; font-weight: 700; color: var(--text); }
+  .header p { font-family: 'Inter', sans-serif; font-size: 13px; color: var(--text2); margin-top: 4px; }
+
+  /* ─── LEGEND ─── */
+  .legend {
+    display: flex; gap: 20px; flex-wrap: wrap;
+    margin-bottom: 28px; margin-top: 14px;
+    font-size: 11px; font-family: 'Inter', sans-serif;
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; color: var(--text2); }
+  .legend-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+  /* ─── GRID ─── */
+  .grid {
+    display: grid;
+    grid-template-columns: 280px 1fr 300px;
+    gap: 20px;
+    align-items: start;
+  }
+
+  .col-left { display: flex; flex-direction: column; gap: 16px; }
+  .col-center { display: flex; flex-direction: column; gap: 16px; }
+  .col-right { display: flex; flex-direction: column; gap: 16px; }
+
+  /* ─── TABLE CARD ─── */
+  .table-card {
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    background: var(--bg2);
+  }
+
+  .table-header {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 14px;
+    background: var(--bg3);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tag {
+    font-size: 10px; font-weight: 700; padding: 2px 7px;
+    border-radius: 3px; letter-spacing: 0.8px;
+    font-family: 'Inter', sans-serif;
+  }
+  .tag.main { background: var(--tag-main-bg); color: var(--main); }
+  .tag.cat  { background: var(--tag-cat-bg);  color: var(--cat); }
+  .tag.view { background: var(--tag-view-bg); color: var(--view); }
+
+  .table-name {
+    font-size: 14px; font-weight: 700; color: var(--text); letter-spacing: 0.3px;
+  }
+
+  /* ─── ROWS ─── */
+  .row {
+    display: grid;
+    grid-template-columns: 22px 1fr 90px 1fr;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 14px;
+    border-bottom: 1px solid var(--border2);
+    font-size: 11px;
+  }
+  .row:last-child { border-bottom: none; }
+  .row.separator {
+    background: var(--separator);
+    padding: 3px 14px;
+    grid-template-columns: 1fr;
+    font-size: 10px; color: var(--text3);
+    letter-spacing: 1px; font-weight: 600;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .badge-pk { color: var(--pk); font-size: 10px; font-weight: 700; }
+  .badge-fk { color: var(--fk); font-size: 10px; font-weight: 700; }
+  .badge-empty { width: 22px; }
+
+  .col-name { color: var(--text); font-weight: 500; }
+  .col-type { color: var(--type); font-size: 10px; }
+  .col-comment { color: var(--comment); font-size: 10px; text-align: right; font-style: italic; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .col-ref { color: var(--fk); font-size: 10px; text-align: right; }
+
+  /* ─── RELATIONS SECTION ─── */
+  .relations-section {
+    margin-top: 28px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .relations-header {
+    background: var(--bg3);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 18px;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 1.5px; color: var(--text2);
+    font-family: 'Inter', sans-serif;
+  }
+  .relations-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border2);
+  }
+  .relation-card {
+    background: var(--bg2);
+    padding: 14px 18px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .relation-card.view-card { border: 1px solid var(--view); background: #0a1f0d; }
+
+  .rel-tables {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 600;
+  }
+  .rel-from { color: var(--main); }
+  .rel-arrow { color: var(--text3); }
+  .rel-to { color: var(--cat); }
+  .rel-to.view { color: var(--view); }
+
+  .rel-meta {
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .rel-card  { color: var(--fk); font-size: 10px; font-weight: 600; }
+  .rel-desc { color: var(--text3); font-size: 10px; font-style: italic; font-family: 'Inter', sans-serif; }
+
+  .rel-note {
+    font-size: 10px; color: var(--view);
+    font-family: 'Inter', sans-serif; font-weight: 600;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-badge">SIPDIV</div>
+  <div>
+    <h1>Diagrama Entidad-Relación</h1>
+    <p>Base de datos — Portal de Reporte Ciudadano · Autopista Las Américas</p>
+  </div>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#f0883e"></div> Tabla principal</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#388bfd"></div> Tablas de catálogo</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#3fb950"></div> Vista (Power BI / Dashboard)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#e3b341"></div> PK – Llave primaria</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#bc8cff"></div> FK – Llave foránea</div>
+</div>
+
+<div class="grid">
+
+  <!-- ══════════ COL LEFT — CATÁLOGOS ══════════ -->
+  <div class="col-left">
+
+    <!-- cat_tramo_a -->
+    <div class="table-card">
+      <div class="table-header">
+        <span class="tag cat">CAT</span>
+        <span class="table-name">cat_tramo_a</span>
+      </div>
+      <div class="row"><span class="badge-pk">PK</span><span class="col-name">id_tramo</span><span class="col-type">INT</span><span class="col-comment"></span></div>
+      <div class="row"><span></span><span class="col-name">numero_tramo</span><span class="col-type">INT 1–9</span><span class="col-comment"></span></div>
+      <div class="row"><span></span><span class="col-name">descripcion</span><span class="col-type">NVARCHAR(150)</span><span class="col-comment">Ej: Túnel → Av. SVP</span></div>
+    </div>
+
+    <!-- cat_tramo_b -->
+    <div class="table-card">
+      <div class="table-header">
+        <span class="tag cat">CAT</span>
+        <span class="table-name">cat_tramo_b</span>
+      </div>
+      <div class="row"><span class="badge-pk">PK</span><span class="col-name">id_tramo</span><span class="col-type">INT</span><span class="col-comment"></span></div>
+      <div class="row"><span></span><span class="col-name">numero_tramo</span><span class="col-type">INT 1–8</span><span class="col-comment"></span></div>
+      <div class="row"><span></span><span class="col-name">descripcion</span><span class="col-type">NVARCHAR(150)</span><span class="col-comment">Ej: Ole BC → Total E.</span></div>
+    </div>
+
+    <!-- cat_tipo_anomalia -->
+    <div class="table-card">
+      <div class="table-header">
+        <span class="tag cat">CAT</span>
+        <span class="table-name">cat_tipo_anomalia</span>
+      </div>
+      <div class="row"><span class="badge-pk">PK</span><span class="col-name">id_tipo</span><span class="col-type">INT</span><span class="col-comment"></span></div>
+      <div class="row"><span></span><span class="col-name">descripcion</span><span class="col-type">NVARCHAR(100)</span><span class="col-comment">Baches, Hundimiento…</span></div>
+    </div>
+
+    <!-- cat_vehiculo -->
+    <div class="table-card">
+      <div class="table-header">
+        <span class="tag cat">CAT</span>
+        <span class="table-name">cat_vehiculo</span>
+      </div>
+      <div class="row"><span class="badge-pk">PK</span><span class="col-name">id_vehiculo</span><span class="col-type">INT</span><span class="col-comment"></span></div>
+      <div class="row"><span></span><span class="col-name">descripcion</span><span class="col-type">NVARCHAR(80)</span><span class="col-comment">Liviano, Moto, Carga…</span></div>
+    </div>
+
+    <!-- cat_condicion_climatica -->
+    <div class="table-card">
+      <div class="table-header">
+        <span class="tag cat">CAT</span>
+        <span class="table-name">cat_condicion_climatica</span>
+      </div>
+      <div class="row"><span class="badge-pk">PK</span><span class="col-name">id_condicion</span><span class="col-type">INT</span><span class="col-comment"></span></div>
+      <div class="row"><span></span><span class="col-name">descripcion</span><span class="col-type">NVARCHAR(80)</span><span class="col-comment">Lluvia, Noche, Siempre…</span></div>
+    </div>
+
+  </div>
+
+  <!-- ══════════ COL CENTER — MAIN TABLE ══════════ -->
+  <div class="col-center">
+    <div class="table-card">
+      <div class="table-header">
+        <span class="tag main">MAIN</span>
+        <span class="table-name">reporte_ciudadano</span>
+      </div>
+
+      <!-- IDs -->
+      <div class="row"><span class="badge-pk">PK</span><span class="col-name">id_reporte</span><span class="col-type">INT IDENTITY</span><span class="col-comment"></span></div>
+      <div class="row"><span></span><span class="col-name">timestamp_formulario</span><span class="col-type">DATETIME</span><span class="col-comment">Fecha/hora del reporte</span></div>
+      <div class="row"><span></span><span class="col-name">fecha_carga</span><span class="col-type">DATETIME</span><span class="col-comment">Auto-carga a SQL</span></div>
+
+      <!-- USUARIO -->
+      <div class="row separator">— USUARIO —</div>
+      <div class="row"><span></span><span class="col-name">frecuencia_uso</span><span class="col-type">NVARCHAR(50)</span><span class="col-comment">Diario, Semanal…</span></div>
+      <div class="row"><span></span><span class="col-name">condicion_usuario</span><span class="col-type">NVARCHAR(80)</span><span class="col-comment">Conductor privado…</span></div>
+
+      <!-- UBICACIÓN -->
+      <div class="row separator">— UBICACIÓN —</div>
+      <div class="row"><span></span><span class="col-name">tramo_general</span><span class="col-type">NVARCHAR(200)</span><span class="col-comment">Texto libre del tramo</span></div>
+      <div class="row"><span></span><span class="col-name">carril</span><span class="col-type">NVARCHAR(50)</span><span class="col-comment">Izq, Der, Elevado…</span></div>
+      <div class="row"><span class="badge-fk">FK</span><span class="col-name">id_tramo_a</span><span class="col-type">INT NULL</span><span class="col-ref">→ cat_tramo_a</span></div>
+      <div class="row"><span class="badge-fk">FK</span><span class="col-name">id_tramo_b</span><span class="col-type">INT NULL</span><span class="col-ref">→ cat_tramo_b</span></div>
+
+      <!-- ANOMALÍA -->
+      <div class="row separator">— ANOMALÍA —</div>
+      <div class="row"><span class="badge-fk">FK</span><span class="col-name">id_tipo_anomalia</span><span class="col-type">INT NULL</span><span class="col-ref">→ cat_tipo_anomalia</span></div>
+      <div class="row"><span></span><span class="col-name">tiempo_observado</span><span class="col-type">NVARCHAR(80)</span><span class="col-comment">&lt; 1 semana, 1–4 sem…</span></div>
+      <div class="row"><span></span><span class="col-name">foto_url</span><span class="col-type">NVARCHAR(500)</span><span class="col-comment">Link Google Drive</span></div>
+
+      <!-- RIESGO -->
+      <div class="row separator">— RIESGO —</div>
+      <div class="row"><span class="badge-fk">FK</span><span class="col-name">id_peligrosidad</span><span class="col-type">INT NULL</span><span class="col-ref">→ cat_peligrosidad</span></div>
+      <div class="row"><span></span><span class="col-name">accidentes_observados</span><span class="col-type">NVARCHAR(100)</span><span class="col-comment">Sí frec., No, Riesgo…</span></div>
+      <div class="row"><span class="badge-fk">FK</span><span class="col-name">id_vehiculo_afectado</span><span class="col-type">INT NULL</span><span class="col-ref">→ cat_vehiculo</span></div>
+      <div class="row"><span class="badge-fk">FK</span><span class="col-name">id_condicion_climatica</span><span class="col-type">INT NULL</span><span class="col-ref">→ cat_condicion_climatica</span></div>
+
+      <!-- CONTEXTO -->
+      <div class="row separator">— CONTEXTO —</div>
+      <div class="row"><span></span><span class="col-name">frecuencia_trafico_pesado</span><span class="col-type">NVARCHAR(50)</span><span class="col-comment">Muy frec., Moderado…</span></div>
+
+      <!-- PERCEPCIÓN CIUDADANA -->
+      <div class="row separator">— PERCEPCIÓN CIUDADANA —</div>
+      <div class="row"><span></span><span class="col-name">mantenimiento_adecuado</span><span class="col-type">NVARCHAR(50)</span><span class="col-comment">Sí, Parcial, No…</span></div>
+      <div class="row"><span class="badge-fk">FK</span><span class="col-name">id_prioridad</span><span class="col-type">INT NULL</span><span class="col-ref">→ cat_prioridad</span></div>
+      <div class="row"><span></span><span class="col-name">sistema_denuncias_util</span><span class="col-type">NVARCHAR(80)</span><span class="col-comment">Sí significat., Moderado…</span></div>
+      <div class="row"><span></span><span class="col-name">usaria_portal_nuevo</span><span class="col-type">NVARCHAR(50)</span><span class="col-comment">Sí, Tal vez, No</span></div>
+    </div>
+  </div>
+
+  <!-- ══════════ COL RIGHT — CATÁLOGOS + VIEW ══════════ -->
+  <div class="col-right">
+
+    <!-- cat_peligrosidad -->
+    <div class="table-card">
+      <div class="table-header">
+        <span class="tag cat">CAT</span>
+        <span class="table-name">cat_peligrosidad</span>
+      </div>
+      <div class="row"><span class="badge-pk">PK</span><span class="col-name">id_peligrosidad</span><span class="col-type">INT</span><span class="col-comment"></span></div>
+      <div class="row"><span></span><span class="col-name">descripcion</span><span class="col-type">NVARCHAR(50)</span><span class="col-comment">Baja, Moderada…</span></div>
+      <div class="row"><span></span><span class="col-name">orden</span><span class="col-type">INT</span><span class="col-comment">Para ordenar 1–4</span></div>
+    </div>
+
+    <!-- cat_prioridad -->
+    <div class="table-card">
+      <div class="table-header">
+        <span class="tag cat">CAT</span>
+        <span class="table-name">cat_prioridad</span>
+      </div>
+      <div class="row"><span class="badge-pk">PK</span><span class="col-name">id_prioridad</span><span class="col-type">INT</span><span class="col-comment"></span></div>
+      <div class="row"><span></span><span class="col-name">descripcion</span><span class="col-type">NVARCHAR(50)</span><span class="col-comment">Baja, Media, Alta…</span></div>
+      <div class="row"><span></span><span class="col-name">orden</span><span class="col-type">INT</span><span class="col-comment">Para ordenar 1–4</span></div>
+    </div>
+
+    <!-- vw_reportes_completos -->
+    <div class="table-card">
+      <div class="table-header">
+        <span class="tag view">VIEW</span>
+        <span class="table-name">vw_reportes_completos</span>
+      </div>
+      <div class="row"><span></span><span class="col-name">id_reporte</span><span class="col-type">INT</span><span class="col-comment"></span></div>
+      <div class="row"><span></span><span class="col-name">tipo_anomalia</span><span class="col-type">NVARCHAR</span><span class="col-comment">Texto legible</span></div>
+      <div class="row"><span></span><span class="col-name">segmento_a</span><span class="col-type">NVARCHAR</span><span class="col-comment">Texto legible</span></div>
+      <div class="row"><span></span><span class="col-name">segmento_b</span><span class="col-type">NVARCHAR</span><span class="col-comment">Texto legible</span></div>
+      <div class="row"><span></span><span class="col-name">peligrosidad</span><span class="col-type">NVARCHAR</span><span class="col-comment"></span></div>
+      <div class="row"><span></span><span class="col-name">nivel_peligrosidad_num</span><span class="col-type">INT</span><span class="col-comment">Para ordenar</span></div>
+      <div class="row"><span></span><span class="col-name">prioridad_intervencion</span><span class="col-type">NVARCHAR</span><span class="col-comment"></span></div>
+      <div class="row"><span></span><span class="col-name">nivel_prioridad_num</span><span class="col-type">INT</span><span class="col-comment">Para ordenar</span></div>
+      <div class="row"><span></span><span class="col-name">vehiculo_afectado</span><span class="col-type">NVARCHAR</span><span class="col-comment">Texto legible</span></div>
+      <div class="row"><span></span><span class="col-name">condicion_climatica</span><span class="col-type">NVARCHAR</span><span class="col-comment">Texto legible</span></div>
+      <div class="row"><span></span><span class="col-name">frecuencia_uso</span><span class="col-type">NVARCHAR</span><span class="col-comment"></span></div>
+      <div class="row"><span></span><span class="col-name">timestamp_formulario</span><span class="col-type">DATETIME</span><span class="col-comment"></span></div>
+      <div class="row"><span></span><span class="col-name" style="color:var(--view); font-size:10px;">★ Fuente directa para Dashboard / Power BI</span><span></span><span></span></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════ RELACIONES ══════════ -->
+<div class="relations-section">
+  <div class="relations-header">RELACIONES (FOREIGN KEYS)</div>
+  <div class="relations-grid">
+
+    <div class="relation-card">
+      <div class="rel-tables">
+        <span class="rel-from">reporte_ciudadano</span>
+        <span class="rel-arrow">→</span>
+        <span class="rel-to">cat_tramo_a</span>
+      </div>
+      <div class="rel-meta">
+        <span class="rel-card">N:1 · id_tramo_a</span>
+        <span class="rel-desc">Segmento SD → BC</span>
+      </div>
+    </div>
+
+    <div class="relation-card">
+      <div class="rel-tables">
+        <span class="rel-from">reporte_ciudadano</span>
+        <span class="rel-arrow">→</span>
+        <span class="rel-to">cat_tramo_b</span>
+      </div>
+      <div class="rel-meta">
+        <span class="rel-card">N:1 · id_tramo_b</span>
+        <span class="rel-desc">Segmento BC → SD</span>
+      </div>
+    </div>
+
+    <div class="relation-card">
+      <div class="rel-tables">
+        <span class="rel-from">reporte_ciudadano</span>
+        <span class="rel-arrow">→</span>
+        <span class="rel-to">cat_tipo_anomalia</span>
+      </div>
+      <div class="rel-meta">
+        <span class="rel-card">N:1 · id_tipo_anomalia</span>
+        <span class="rel-desc">Baches, Grietas, Hundim…</span>
+      </div>
+    </div>
+
+    <div class="relation-card">
+      <div class="rel-tables">
+        <span class="rel-from">reporte_ciudadano</span>
+        <span class="rel-arrow">→</span>
+        <span class="rel-to">cat_peligrosidad</span>
+      </div>
+      <div class="rel-meta">
+        <span class="rel-card">N:1 · id_peligrosidad</span>
+        <span class="rel-desc">Poco → Muy peligrosa</span>
+      </div>
+    </div>
+
+    <div class="relation-card">
+      <div class="rel-tables">
+        <span class="rel-from">reporte_ciudadano</span>
+        <span class="rel-arrow">→</span>
+        <span class="rel-to">cat_prioridad</span>
+      </div>
+      <div class="rel-meta">
+        <span class="rel-card">N:1 · id_prioridad</span>
+        <span class="rel-desc">Inmediata → Baja</span>
+      </div>
+    </div>
+
+    <div class="relation-card">
+      <div class="rel-tables">
+        <span class="rel-from">reporte_ciudadano</span>
+        <span class="rel-arrow">→</span>
+        <span class="rel-to">cat_vehiculo</span>
+      </div>
+      <div class="rel-meta">
+        <span class="rel-card">N:1 · id_vehiculo_afectado</span>
+        <span class="rel-desc">Liviano, Moto, Carga…</span>
+      </div>
+    </div>
+
+    <div class="relation-card">
+      <div class="rel-tables">
+        <span class="rel-from">reporte_ciudadano</span>
+        <span class="rel-arrow">→</span>
+        <span class="rel-to">cat_condicion_climatica</span>
+      </div>
+      <div class="rel-meta">
+        <span class="rel-card">N:1 · id_condicion_climatica</span>
+        <span class="rel-desc">Lluvia, Noche, Siempre…</span>
+      </div>
+    </div>
+
+    <div class="relation-card" style="grid-column: span 1;"></div>
+
+    <div class="relation-card view-card">
+      <div class="rel-tables">
+        <span class="rel-to view">vw_reportes_completos</span>
+      </div>
+      <div class="rel-note">← JOIN de todas las tablas</div>
+      <div class="rel-desc" style="color: var(--view); font-size:10px; font-family:'Inter',sans-serif;">Vista de lectura para Dashboard / Power BI</div>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>
+
+Query SQL Base De Datos:
+
+=========
+-- SIPDIV — Sistema de Información para la Predicción del
+--          Deterioro de la Infraestructura Vial
+-- Portal de Reporte Ciudadano · Autopista Las Américas
+-- ============================================================
+-- Script  : DDL Completo (Crear BD + Tablas + Datos + Vista)
+-- Motor   : Microsoft SQL Server (SSMS 20)
+-- Autor   : SIPDIV — ITLA 2026
+-- Versión : 1.0
+-- ============================================================
+-- ORDEN DE EJECUCIÓN:
+--   1. Crear base de datos
+--   2. Crear tablas de catálogo (CAT)
+--   3. Crear tabla principal (MAIN)
+--   4. Agregar Foreign Keys
+--   5. Insertar datos en catálogos
+--   6. Crear vista analítica
+-- ============================================================
+
+
+-- ============================================================
+-- 1. CREAR BASE DE DATOS
+-- ============================================================
+USE master;
+GO
+
+-- Si ya existe, la elimina (solo en entorno de desarrollo)
+IF EXISTS (SELECT name FROM sys.databases WHERE name = N'SIPDIV')
+BEGIN
+    ALTER DATABASE SIPDIV SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
+    DROP DATABASE SIPDIV;
+END
+GO
+
+CREATE DATABASE SIPDIV
+    COLLATE Modern_Spanish_CI_AI;  -- Soporte para tildes y ñ
+GO
+
+USE SIPDIV;
+GO
+
+PRINT '✔ Base de datos SIPDIV creada.';
+GO
+
+
+-- ============================================================
+-- 2. TABLAS DE CATÁLOGO (CAT)
+--    Deben crearse ANTES que la tabla principal
+--    porque reporte_ciudadano las referencia con FK
+-- ============================================================
+
+-- ── cat_tramo_a ──────────────────────────────────────────
+-- Segmentos dirección Santo Domingo → Boca Chica (P5 del form)
+CREATE TABLE cat_tramo_a (
+    id_tramo      INT           NOT NULL,
+    numero_tramo  INT           NOT NULL,
+    descripcion   NVARCHAR(150) NOT NULL,
+
+    CONSTRAINT PK_cat_tramo_a PRIMARY KEY (id_tramo)
+);
+GO
+
+-- ── cat_tramo_b ──────────────────────────────────────────
+-- Segmentos dirección Boca Chica → Santo Domingo (P6 del form)
+CREATE TABLE cat_tramo_b (
+    id_tramo      INT           NOT NULL,
+    numero_tramo  INT           NOT NULL,
+    descripcion   NVARCHAR(150) NOT NULL,
+
+    CONSTRAINT PK_cat_tramo_b PRIMARY KEY (id_tramo)
+);
+GO
+
+-- ── cat_tipo_anomalia ────────────────────────────────────
+-- Tipos de daño vial (P8 del form)
+CREATE TABLE cat_tipo_anomalia (
+    id_tipo      INT           NOT NULL,
+    descripcion  NVARCHAR(100) NOT NULL,
+
+    CONSTRAINT PK_cat_tipo_anomalia PRIMARY KEY (id_tipo)
+);
+GO
+
+-- ── cat_peligrosidad ─────────────────────────────────────
+-- Niveles de peligrosidad percibida (P10 del form)
+-- Campo 'orden' permite ordenar 1=menos → 4=más peligroso
+CREATE TABLE cat_peligrosidad (
+    id_peligrosidad  INT          NOT NULL,
+    descripcion      NVARCHAR(50) NOT NULL,
+    orden            INT          NOT NULL,  -- 1 a 4
+
+    CONSTRAINT PK_cat_peligrosidad PRIMARY KEY (id_peligrosidad)
+);
+GO
+
+-- ── cat_prioridad ────────────────────────────────────────
+-- Niveles de prioridad de intervención (P16 del form)
+-- Campo 'orden' permite ordenar 1=inmediata → 4=baja
+CREATE TABLE cat_prioridad (
+    id_prioridad  INT          NOT NULL,
+    descripcion   NVARCHAR(50) NOT NULL,
+    orden         INT          NOT NULL,  -- 1 a 4
+
+    CONSTRAINT PK_cat_prioridad PRIMARY KEY (id_prioridad)
+);
+GO
+
+-- ── cat_vehiculo ─────────────────────────────────────────
+-- Tipos de vehículo más afectado (P12 del form)
+CREATE TABLE cat_vehiculo (
+    id_vehiculo  INT          NOT NULL,
+    descripcion  NVARCHAR(80) NOT NULL,
+
+    CONSTRAINT PK_cat_vehiculo PRIMARY KEY (id_vehiculo)
+);
+GO
+
+-- ── cat_condicion_climatica ──────────────────────────────
+-- Condiciones climáticas de mayor riesgo (P13 del form)
+CREATE TABLE cat_condicion_climatica (
+    id_condicion  INT          NOT NULL,
+    descripcion   NVARCHAR(80) NOT NULL,
+
+    CONSTRAINT PK_cat_condicion_climatica PRIMARY KEY (id_condicion)
+);
+GO
+
+PRINT '✔ Tablas de catálogo (CAT) creadas: 7 tablas.';
+GO
+
+
+-- ============================================================
+-- 3. TABLA PRINCIPAL — reporte_ciudadano
+-- ============================================================
+CREATE TABLE reporte_ciudadano (
+
+    -- ── IDENTIFICACIÓN ──────────────────────────────────
+    id_reporte              INT           NOT NULL  IDENTITY(1,1),
+    timestamp_formulario    DATETIME      NOT NULL,
+    fecha_carga             DATETIME      NOT NULL  DEFAULT GETDATE(),
+
+    -- ── USUARIO (P1, P2) ────────────────────────────────
+    frecuencia_uso          NVARCHAR(50)  NULL,
+    condicion_usuario       NVARCHAR(80)  NULL,
+
+    -- ── UBICACIÓN (P3, P4, P5, P6) ──────────────────────
+    tramo_general           NVARCHAR(200) NULL,
+    carril                  NVARCHAR(50)  NULL,
+    id_tramo_a              INT           NULL,   -- FK → cat_tramo_a
+    id_tramo_b              INT           NULL,   -- FK → cat_tramo_b
+
+    -- ── ANOMALÍA (P7, P8, P9) ───────────────────────────
+    id_tipo_anomalia        INT           NULL,   -- FK → cat_tipo_anomalia
+    tiempo_observado        NVARCHAR(80)  NULL,
+    foto_url                NVARCHAR(500) NULL,
+
+    -- ── RIESGO (P10, P11, P12, P13) ─────────────────────
+    id_peligrosidad         INT           NULL,   -- FK → cat_peligrosidad
+    accidentes_observados   NVARCHAR(100) NULL,
+    id_vehiculo_afectado    INT           NULL,   -- FK → cat_vehiculo
+    id_condicion_climatica  INT           NULL,   -- FK → cat_condicion_climatica
+
+    -- ── CONTEXTO (P14) ───────────────────────────────────
+    frecuencia_trafico_pesado NVARCHAR(50) NULL,
+
+    -- ── PERCEPCIÓN CIUDADANA (P15, P16, P17, P18) ────────
+    mantenimiento_adecuado  NVARCHAR(50)  NULL,
+    id_prioridad            INT           NULL,   -- FK → cat_prioridad
+    sistema_denuncias_util  NVARCHAR(80)  NULL,
+    usaria_portal_nuevo     NVARCHAR(50)  NULL,
+
+    CONSTRAINT PK_reporte_ciudadano PRIMARY KEY (id_reporte)
+);
+GO
+
+PRINT '✔ Tabla principal reporte_ciudadano creada.';
+GO
+
+
+-- ============================================================
+-- 4. FOREIGN KEYS
+--    Se agregan después de crear la tabla principal
+-- ============================================================
+
+ALTER TABLE reporte_ciudadano
+    ADD CONSTRAINT FK_reporte_tramo_a
+    FOREIGN KEY (id_tramo_a)
+    REFERENCES cat_tramo_a (id_tramo)
+    ON UPDATE NO ACTION
+    ON DELETE SET NULL;
+GO
+
+ALTER TABLE reporte_ciudadano
+    ADD CONSTRAINT FK_reporte_tramo_b
+    FOREIGN KEY (id_tramo_b)
+    REFERENCES cat_tramo_b (id_tramo)
+    ON UPDATE NO ACTION
+    ON DELETE SET NULL;
+GO
+
+ALTER TABLE reporte_ciudadano
+    ADD CONSTRAINT FK_reporte_tipo_anomalia
+    FOREIGN KEY (id_tipo_anomalia)
+    REFERENCES cat_tipo_anomalia (id_tipo)
+    ON UPDATE NO ACTION
+    ON DELETE SET NULL;
+GO
+
+ALTER TABLE reporte_ciudadano
+    ADD CONSTRAINT FK_reporte_peligrosidad
+    FOREIGN KEY (id_peligrosidad)
+    REFERENCES cat_peligrosidad (id_peligrosidad)
+    ON UPDATE NO ACTION
+    ON DELETE SET NULL;
+GO
+
+ALTER TABLE reporte_ciudadano
+    ADD CONSTRAINT FK_reporte_vehiculo
+    FOREIGN KEY (id_vehiculo_afectado)
+    REFERENCES cat_vehiculo (id_vehiculo)
+    ON UPDATE NO ACTION
+    ON DELETE SET NULL;
+GO
+
+ALTER TABLE reporte_ciudadano
+    ADD CONSTRAINT FK_reporte_condicion_climatica
+    FOREIGN KEY (id_condicion_climatica)
+    REFERENCES cat_condicion_climatica (id_condicion)
+    ON UPDATE NO ACTION
+    ON DELETE SET NULL;
+GO
+
+ALTER TABLE reporte_ciudadano
+    ADD CONSTRAINT FK_reporte_prioridad
+    FOREIGN KEY (id_prioridad)
+    REFERENCES cat_prioridad (id_prioridad)
+    ON UPDATE NO ACTION
+    ON DELETE SET NULL;
+GO
+
+PRINT '✔ Foreign Keys creadas: 7 relaciones.';
+GO
+
+
+-- ============================================================
+-- 5. INSERTAR DATOS EN CATÁLOGOS
+-- ============================================================
+
+-- ── cat_tramo_a ──────────────────────────────────────────
+INSERT INTO cat_tramo_a (id_tramo, numero_tramo, descripcion) VALUES
+(1, 1, N'Túnel → Av. San Vicente de Paúl'),
+(2, 2, N'Cruce Av. San Vicente de Paúl / Autopista Las Américas → Cruce Puente Juan Carlos'),
+(3, 3, N'Puente Juan Carlos → Bravo'),
+(4, 4, N'Bravo → L&R Comercial'),
+(5, 5, N'L&R Comercial → Doña Pula'),
+(6, 6, N'Doña Pula → Peaje Las Américas'),
+(7, 7, N'Peaje Las Américas → Aeropuerto Internacional'),
+(8, 8, N'Aeropuerto → Total Energies'),
+(9, 9, N'Total Energies → Ole Boca Chica (tramo final)');
+GO
+
+-- ── cat_tramo_b ──────────────────────────────────────────
+INSERT INTO cat_tramo_b (id_tramo, numero_tramo, descripcion) VALUES
+(1, 1, N'Ole Boca Chica → Total Energies'),
+(2, 2, N'Total Energies → Aeropuerto'),
+(3, 3, N'Aeropuerto → Peaje Las Américas'),
+(4, 4, N'Peaje Las Américas → Doña Pula'),
+(5, 5, N'Doña Pula → L&R Comercial'),
+(6, 6, N'L&R Comercial → Bravo'),
+(7, 7, N'Bravo → Puente Juan Carlos'),
+(8, 8, N'Puente Juan Carlos → Cruce Av. San Vicente de Paúl / Autopista Las Américas');
+GO
+
+-- ── cat_tipo_anomalia ────────────────────────────────────
+INSERT INTO cat_tipo_anomalia (id_tipo, descripcion) VALUES
+(1, N'Baches / hoyos'),
+(2, N'Grietas en el pavimento'),
+(3, N'Hundimiento del asfalto'),
+(4, N'Desnivel o deformación de la vía'),
+(5, N'Señalización dañada o inexistente'),
+(6, N'Acumulación de agua');
+GO
+
+-- ── cat_peligrosidad ─────────────────────────────────────
+INSERT INTO cat_peligrosidad (id_peligrosidad, descripcion, orden) VALUES
+(1, N'Poco peligrosa',          1),
+(2, N'Moderadamente peligrosa', 2),
+(3, N'Peligrosa',               3),
+(4, N'Muy peligrosa',           4);
+GO
+
+-- ── cat_prioridad ────────────────────────────────────────
+INSERT INTO cat_prioridad (id_prioridad, descripcion, orden) VALUES
+(1, N'Prioridad inmediata', 1),
+(2, N'Prioridad alta',      2),
+(3, N'Prioridad media',     3),
+(4, N'Prioridad baja',      4);
+GO
+
+-- ── cat_vehiculo ─────────────────────────────────────────
+INSERT INTO cat_vehiculo (id_vehiculo, descripcion) VALUES
+(1, N'Vehículos livianos'),
+(2, N'Transporte público'),
+(3, N'Transporte de carga'),
+(4, N'Motocicletas'),
+(5, N'Todos por igual');
+GO
+
+-- ── cat_condicion_climatica ──────────────────────────────
+INSERT INTO cat_condicion_climatica (id_condicion, descripcion) VALUES
+(1, N'Lluvia'),
+(2, N'Alta humedad'),
+(3, N'Tráfico pesado'),
+(4, N'De noche / poca visibilidad'),
+(5, N'Siempre representa peligro');
+GO
+
+PRINT '✔ Datos insertados en los 7 catálogos.';
+GO
+
+
+-- ============================================================
+-- 6. VISTA ANALÍTICA — vw_reportes_completos
+--    Fuente directa para el dashboard / Power BI
+--    Convierte todas las FK en texto legible
+-- ============================================================
+CREATE VIEW vw_reportes_completos AS
+SELECT
+    -- Identificación
+    r.id_reporte,
+    r.timestamp_formulario,
+    r.fecha_carga,
+
+    -- Usuario
+    r.frecuencia_uso,
+    r.condicion_usuario,
+
+    -- Ubicación
+    r.tramo_general,
+    r.carril,
+    ta.descripcion  AS segmento_a,
+    tb.descripcion  AS segmento_b,
+
+    -- Anomalía
+    tano.descripcion AS tipo_anomalia,
+    r.tiempo_observado,
+    r.foto_url,
+
+    -- Riesgo
+    pel.descripcion  AS peligrosidad,
+    pel.orden        AS nivel_peligrosidad_num,
+    r.accidentes_observados,
+    veh.descripcion  AS vehiculo_afectado,
+    cli.descripcion  AS condicion_climatica,
+
+    -- Contexto
+    r.frecuencia_trafico_pesado,
+
+    -- Percepción ciudadana
+    r.mantenimiento_adecuado,
+    pri.descripcion  AS prioridad_intervencion,
+    pri.orden        AS nivel_prioridad_num,
+    r.sistema_denuncias_util,
+    r.usaria_portal_nuevo
+
+FROM reporte_ciudadano r
+
+    LEFT JOIN cat_tramo_a            ta   ON r.id_tramo_a             = ta.id_tramo
+    LEFT JOIN cat_tramo_b            tb   ON r.id_tramo_b             = tb.id_tramo
+    LEFT JOIN cat_tipo_anomalia      tano ON r.id_tipo_anomalia        = tano.id_tipo
+    LEFT JOIN cat_peligrosidad       pel  ON r.id_peligrosidad         = pel.id_peligrosidad
+    LEFT JOIN cat_vehiculo           veh  ON r.id_vehiculo_afectado    = veh.id_vehiculo
+    LEFT JOIN cat_condicion_climatica cli ON r.id_condicion_climatica  = cli.id_condicion
+    LEFT JOIN cat_prioridad          pri  ON r.id_prioridad            = pri.id_prioridad;
+GO
+
+PRINT '✔ Vista vw_reportes_completos creada.';
+GO
+
+
+-- ============================================================
+-- 7. VERIFICACIÓN FINAL
+--    Ejecuta esto para confirmar que todo quedó bien
+-- ============================================================
+
+-- Ver todas las tablas creadas
+SELECT
+    t.name                          AS tabla,
+    SUM(c.max_length)               AS bytes_aprox,
+    COUNT(c.column_id)              AS num_campos
+FROM sys.tables t
+JOIN sys.columns c ON t.object_id = c.object_id
+GROUP BY t.name
+ORDER BY t.name;
+GO
+
+-- Ver conteo de filas en cada catálogo
+SELECT 'cat_tramo_a'             AS catalogo, COUNT(*) AS filas FROM cat_tramo_a
+UNION ALL
+SELECT 'cat_tramo_b',                          COUNT(*) FROM cat_tramo_b
+UNION ALL
+SELECT 'cat_tipo_anomalia',                    COUNT(*) FROM cat_tipo_anomalia
+UNION ALL
+SELECT 'cat_peligrosidad',                     COUNT(*) FROM cat_peligrosidad
+UNION ALL
+SELECT 'cat_prioridad',                        COUNT(*) FROM cat_prioridad
+UNION ALL
+SELECT 'cat_vehiculo',                         COUNT(*) FROM cat_vehiculo
+UNION ALL
+SELECT 'cat_condicion_climatica',              COUNT(*) FROM cat_condicion_climatica;
+GO
+
+-- Ver la vista (debe devolver 0 filas pero sin error)
+SELECT TOP 5 * FROM vw_reportes_completos;
+GO
+
+PRINT '============================================================';
+PRINT '  SIPDIV — Base de datos lista para recibir reportes.';
+PRINT '  Tablas: 8  |  Foreign Keys: 7  |  Vistas: 1';
+PRINT '============================================================';
+GO

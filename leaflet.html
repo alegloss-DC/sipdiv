@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Mapa de Reportes Ciudadanos</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <style>
+    #map { height: 500px; width: 100%; }
+  </style>
+</head>
+<body>
+  <h1>Reportes Ciudadanos - Autopista Las Américas</h1>
+  <div id="map"></div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <!-- PapaParse JS para leer CSV -->
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+
+  <script>
+    // Crear mapa centrado en la Autopista Las Américas
+    var map = L.map('map').setView([18.4947, -69.8631], 13);
+
+    // Capa base
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+
+    // Leer CSV y agregar marcadores con información
+    Papa.parse('puntos.csv', {
+      download: true,
+      header: true,
+      complete: function(results) {
+        results.data.forEach(function(punto) {
+          if(punto.Latitud && punto.Longitud) {
+            // Crear marcador
+            var marker = L.marker([parseFloat(punto.Latitud), parseFloat(punto.Longitud)]).addTo(map);
+            
+            // Crear contenido del popup
+            var popupContent = `<b>Tipo:</b> ${punto.Tipo}<br>
+                                <b>Fecha reporte:</b> ${punto["Fecha reporte"]}<br>
+                                <b>Severidad:</b> ${punto.Severidad}`;
+            
+            marker.bindPopup(popupContent);
+          }
+        });
+      }
+    });
+  </script>
+</body>
+</html>
